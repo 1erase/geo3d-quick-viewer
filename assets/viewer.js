@@ -126,7 +126,7 @@ function setWireframe(flag) {
   });
 }
 
-function fitCameraAndStats(typeLabel, crsLabel = "局部三维笛卡尔") {
+function fitCameraAndStats(typeLabel, crsLabel = "Local Cartesian (3D)") {
   const box = new THREE.Box3().setFromObject(contentGroup);
   if (box.isEmpty()) return;
 
@@ -135,7 +135,6 @@ function fitCameraAndStats(typeLabel, crsLabel = "局部三维笛卡尔") {
   box.getSize(size);
   box.getCenter(center);
 
-  // Align model bottom to Y=0 and center X/Z
   contentGroup.position.x -= center.x;
   contentGroup.position.z -= center.z;
   contentGroup.position.y -= box.min.y;
@@ -153,7 +152,6 @@ function fitCameraAndStats(typeLabel, crsLabel = "局部三维笛卡尔") {
   controls.target.copy(updatedCenter);
   controls.update();
 
-  // Resize helper grid to match object scale
   const gridSize = Math.max(20, Math.ceil((maxDim * 2.4) / 10) * 10);
   const gridVisible = gridHelper.visible;
   scene.remove(gridHelper);
@@ -245,7 +243,7 @@ function loadGeoJson(data, filename) {
   const coords = [];
   extractAllCoords(data, coords);
   if (coords.length === 0) {
-    showToast("GeoJSON中未找到有效几何坐标");
+    showToast("No valid coordinates found in GeoJSON.");
     return;
   }
 
@@ -259,7 +257,7 @@ function loadGeoJson(data, filename) {
 
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
-  const isWgs84 = Math.abs(cx) <= 180 && Math.abs(cy) <= 90;
+  const isWgs84 = Math.abs(cx) <= 180 && Math.abs(cy) <= 90 && (maxX - minX) < 5 && (maxY - minY) < 5;
   const metersPerDegLat = 111320;
   const metersPerDegLon = 111320 * Math.cos((cy * Math.PI) / 180);
 
@@ -349,7 +347,7 @@ function loadGeoJson(data, filename) {
   });
 
   $("hud-filename").textContent = filename;
-  fitCameraAndStats("GeoJSON 3D白模", isWgs84 ? "WGS84经纬度(转米)" : "平面投影坐标");
+  fitCameraAndStats("GeoJSON LOD1", isWgs84 ? "WGS84 (to meters)" : "Planar (meters)");
 }
 
 function buildSampleMesh() {
@@ -385,9 +383,9 @@ function buildSampleMesh() {
   topDome.position.y = 22;
   contentGroup.add(topDome);
 
-  $("hud-filename").textContent = "内置示例: 机械几何体装配";
-  fitCameraAndStats("3D网格模型", "局部三维笛卡尔");
-  showToast("已切换到机械几何体3D示例");
+  $("hud-filename").textContent = "Sample: Procedural CAD Assembly";
+  fitCameraAndStats("3D Mesh", "Local Cartesian (3D)");
+  showToast("Loaded sample CAD assembly");
 }
 
 async function loadSampleGeoJson() {
@@ -395,17 +393,17 @@ async function loadSampleGeoJson() {
     const res = await fetch("samples/campus-buildings.geojson");
     if (!res.ok) throw new Error("fetch failed");
     const data = await res.json();
-    loadGeoJson(data, "内置示例: campus-buildings.geojson");
+    loadGeoJson(data, "Sample: campus-buildings.geojson");
   } catch {
     const fallback = {
       type: "FeatureCollection",
       features: [
-        { type: "Feature", properties: { name: "A1研发中心", floors: 18, height: 64, usage: "办公" }, geometry: { type: "Polygon", coordinates: [[[116.3900, 39.9080], [116.3907, 39.9080], [116.3907, 39.9085], [116.3900, 39.9085], [116.3900, 39.9080]]] } },
-        { type: "Feature", properties: { name: "B2实验楼", floors: 9, height: 34, usage: "实验" }, geometry: { type: "Polygon", coordinates: [[[116.3910, 39.9080], [116.3916, 39.9080], [116.3916, 39.9086], [116.3910, 39.9086], [116.3910, 39.9080]]] } },
-        { type: "Feature", properties: { name: "C3展示馆", floors: 4, height: 18, usage: "展厅" }, geometry: { type: "Polygon", coordinates: [[[116.3901, 39.9088], [116.3912, 39.9088], [116.3912, 39.9092], [116.3901, 39.9092], [116.3901, 39.9088]]] } }
+        { type: "Feature", properties: { name: "Tower A1", floors: 18, height: 64, usage: "R&D Office" }, geometry: { type: "Polygon", coordinates: [[[-122.4010, 37.7890], [-122.4003, 37.7890], [-122.4003, 37.7895], [-122.4010, 37.7895], [-122.4010, 37.7890]]] } },
+        { type: "Feature", properties: { name: "Lab B2", floors: 9, height: 34, usage: "Laboratory" }, geometry: { type: "Polygon", coordinates: [[[-122.4000, 37.7890], [-122.3994, 37.7890], [-122.3994, 37.7896], [-122.4000, 37.7896], [-122.4000, 37.7890]]] } },
+        { type: "Feature", properties: { name: "Pavilion C3", floors: 4, height: 18, usage: "Exhibition" }, geometry: { type: "Polygon", coordinates: [[[-122.4009, 37.7898], [-122.3998, 37.7898], [-122.3998, 37.7902], [-122.4009, 37.7902], [-122.4009, 37.7898]]] } }
       ]
     };
-    loadGeoJson(fallback, "内置示例: 园区GeoJSON建筑白模");
+    loadGeoJson(fallback, "Sample: Campus GeoJSON LOD1 Massing");
   }
 }
 
@@ -418,7 +416,7 @@ async function handleFile(file) {
       const text = await file.text();
       const data = JSON.parse(text);
       loadGeoJson(data, name);
-      showToast(`已加载GeoJSON: ${name}`);
+      showToast(`Loaded GeoJSON: ${name}`);
       return;
     }
 
@@ -432,9 +430,9 @@ async function handleFile(file) {
         contentGroup.add(gltf.scene);
         setWireframe(wireframeEnabled);
         $("hud-filename").textContent = name;
-        fitCameraAndStats(`${ext.toUpperCase()}模型`);
-        showToast(`已加载模型: ${name}`);
-      }, () => showToast("GLB/GLTF解析失败，请确认文件完整"));
+        fitCameraAndStats(`${ext.toUpperCase()} Mesh`);
+        showToast(`Loaded 3D model: ${name}`);
+      }, () => showToast("Failed to parse GLB/GLTF file."));
     } else if (ext === "obj") {
       const text = await file.text();
       const obj = new OBJLoader().parse(text);
@@ -445,8 +443,8 @@ async function handleFile(file) {
       contentGroup.add(obj);
       setWireframe(wireframeEnabled);
       $("hud-filename").textContent = name;
-      fitCameraAndStats("OBJ模型");
-      showToast(`已加载模型: ${name}`);
+      fitCameraAndStats("OBJ Mesh");
+      showToast(`Loaded 3D model: ${name}`);
     } else if (ext === "stl") {
       const buffer = await file.arrayBuffer();
       const geo = new STLLoader().parse(buffer);
@@ -458,14 +456,14 @@ async function handleFile(file) {
       contentGroup.add(mesh);
       setWireframe(wireframeEnabled);
       $("hud-filename").textContent = name;
-      fitCameraAndStats("STL模型");
-      showToast(`已加载模型: ${name}`);
+      fitCameraAndStats("STL Mesh");
+      showToast(`Loaded 3D model: ${name}`);
     } else {
-      showToast("暂不支持该格式，请上传.glb/.gltf/.obj/.stl/.geojson");
+      showToast("Unsupported format. Use .glb, .gltf, .obj, .stl, or .geojson");
     }
   } catch (err) {
     console.error(err);
-    showToast("文件读取或解析失败，请检查文件格式");
+    showToast("Failed to read or parse file.");
   }
 }
 
@@ -473,14 +471,14 @@ function renderFeatureProps(props) {
   const container = $("feature-props");
   const badge = $("picked-badge");
   if (!props) {
-    badge.textContent = "点击场景拾取";
-    container.innerHTML = '<p class="muted">在视口中点击任意GeoJSON建筑体块，可在此查看其属性字段。</p>';
+    badge.textContent = "Click to pick";
+    container.innerHTML = '<p class="muted">Click any extruded GeoJSON building block in the 3D viewport to inspect its attributes.</p>';
     return;
   }
-  badge.textContent = props.name || "已选中要素";
+  badge.textContent = props.name || "Selected Feature";
   const entries = Object.entries(props);
   if (entries.length === 0) {
-    container.innerHTML = '<p class="muted">该要素无属性字段。</p>';
+    container.innerHTML = '<p class="muted">No properties on this feature.</p>';
     return;
   }
   const rows = entries
@@ -536,7 +534,6 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-// UI Bindings
 $("file-input").addEventListener("change", (e) => {
   if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
   e.target.value = "";
@@ -551,7 +548,7 @@ $("btn-screenshot").addEventListener("click", () => {
   a.href = canvas.toDataURL("image/png");
   a.download = `geo3d-capture-${Date.now()}.png`;
   a.click();
-  showToast("当前视角PNG截图已导出");
+  showToast("Exported viewport PNG screenshot");
 });
 
 $("btn-reset-cam").addEventListener("click", () => {

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Geo3D Quick Viewer - 3D模型与GeoJSON在线轻量查看器</title>
+  <title>Geo3D Quick Viewer - Client-Side 3D Mesh & GeoJSON Inspector</title>
   <link rel="stylesheet" href="assets/style.css">
   <script type="importmap">
     {
@@ -21,17 +21,17 @@
         <span class="brand-badge">3D</span>
         <div>
           <h1>Geo3D Quick Viewer</h1>
-          <p>浏览器端零上传3D模型（GLB/OBJ/STL）与GeoJSON白模快速质检工具</p>
+          <p>Zero-upload browser inspector for 3D meshes (GLB/OBJ/STL) &amp; extruded GeoJSON buildings</p>
         </div>
       </div>
       <div class="header-actions">
         <label class="btn btn-primary file-trigger">
-          打开本地文件
+          Open Local File
           <input type="file" id="file-input" accept=".glb,.gltf,.obj,.stl,.geojson,.json" hidden>
         </label>
-        <button type="button" class="btn btn-secondary" id="btn-sample-geo">示例:园区GeoJSON</button>
-        <button type="button" class="btn btn-secondary" id="btn-sample-mesh">示例:机械几何体</button>
-        <button type="button" class="btn btn-outline" id="btn-screenshot">导出PNG截图</button>
+        <button type="button" class="btn btn-secondary" id="btn-sample-geo">Sample: Campus GeoJSON</button>
+        <button type="button" class="btn btn-secondary" id="btn-sample-mesh">Sample: CAD Assembly</button>
+        <button type="button" class="btn btn-outline" id="btn-screenshot">Export PNG</button>
       </div>
     </header>
 
@@ -39,70 +39,70 @@
       <main class="viewport-wrap" id="drop-zone">
         <canvas id="canvas-3d"></canvas>
         <div class="drop-overlay" id="drop-overlay" hidden>
-          <div class="drop-box">松开鼠标即可加载.glb/.gltf/.obj/.stl/.geojson文件</div>
+          <div class="drop-box">Drop .glb / .gltf / .obj / .stl / .geojson file to inspect</div>
         </div>
         <div class="viewport-hud">
-          <span id="hud-filename">内置示例: 园区GeoJSON建筑白模</span>
+          <span id="hud-filename">Sample: Campus GeoJSON LOD1 Massing</span>
           <span class="hud-sep">|</span>
-          <span>左键旋转 · 右键平移 · 滚轮缩放 · 点击GeoJSON要素查属性</span>
+          <span>Left-drag Orbit · Right-drag Pan · Scroll Zoom · Click GeoJSON building to inspect</span>
         </div>
         <div class="floating-bar">
-          <button type="button" class="chip" id="btn-reset-cam">重置视角</button>
-          <button type="button" class="chip" id="btn-wireframe">线框模式</button>
-          <button type="button" class="chip active" id="btn-grid">地面网格</button>
-          <button type="button" class="chip active" id="btn-axes">坐标轴</button>
-          <button type="button" class="chip" id="btn-autorotate">自动旋转</button>
+          <button type="button" class="chip" id="btn-reset-cam">Reset View</button>
+          <button type="button" class="chip" id="btn-wireframe">Wireframe</button>
+          <button type="button" class="chip active" id="btn-grid">Grid</button>
+          <button type="button" class="chip active" id="btn-axes">Axes</button>
+          <button type="button" class="chip" id="btn-autorotate">Auto-Rotate</button>
         </div>
       </main>
 
       <aside class="inspector">
         <section class="card">
-          <h2>几何质检统计</h2>
+          <h2>Geometry QA Metrics</h2>
           <dl class="metrics-grid">
-            <div><dt>数据类型</dt><dd id="stat-type">-</dd></div>
-            <div><dt>网格/要素数</dt><dd id="stat-meshes">0</dd></div>
-            <div><dt>顶点数</dt><dd id="stat-verts">0</dd></div>
-            <div><dt>三角面数</dt><dd id="stat-tris">0</dd></div>
-            <div><dt>长度(X)</dt><dd id="stat-size-x">0</dd></div>
-            <div><dt>高度(Y)</dt><dd id="stat-size-y">0</dd></div>
-            <div><dt>宽度(Z)</dt><dd id="stat-size-z">0</dd></div>
-            <div><dt>坐标系识别</dt><dd id="stat-crs">-</dd></div>
+            <div><dt>Dataset Type</dt><dd id="stat-type">-</dd></div>
+            <div><dt>Meshes / Features</dt><dd id="stat-meshes">0</dd></div>
+            <div><dt>Vertices</dt><dd id="stat-verts">0</dd></div>
+            <div><dt>Triangles</dt><dd id="stat-tris">0</dd></div>
+            <div><dt>Span X</dt><dd id="stat-size-x">0</dd></div>
+            <div><dt>Height Y</dt><dd id="stat-size-y">0</dd></div>
+            <div><dt>Span Z</dt><dd id="stat-size-z">0</dd></div>
+            <div><dt>CRS Detected</dt><dd id="stat-crs">-</dd></div>
           </dl>
         </section>
 
         <section class="card">
-          <h2>场景与渲染控制</h2>
+          <h2>Scene &amp; Extrusion Controls</h2>
           <div class="control-row">
-            <label for="select-lighting">环境光照预设</label>
+            <label for="select-lighting">Lighting Preset</label>
             <select id="select-lighting">
-              <option value="studio">工作室柔光</option>
-              <option value="daylight">暖阳户外</option>
-              <option value="night">暗夜展示</option>
+              <option value="studio">Studio Soft</option>
+              <option value="daylight">Daylight Sun</option>
+              <option value="night">Night Showcase</option>
             </select>
           </div>
           <div class="control-row">
-            <label for="range-extrude">GeoJSON建筑拉伸倍率：<strong id="label-extrude">1.0x</strong></label>
+            <label for="range-extrude">GeoJSON Extrusion Scale: <strong id="label-extrude">1.0x</strong></label>
             <input type="range" id="range-extrude" min="0.2" max="4" step="0.1" value="1">
           </div>
           <div class="control-row">
-            <label for="input-default-height">无高度字段时默认层高(m)</label>
+            <label for="input-default-height">Fallback Height (m, when missing)</label>
             <input type="number" id="input-default-height" min="1" max="200" value="12">
           </div>
         </section>
 
         <section class="card prop-card">
           <div class="card-head">
-            <h2>选中要素属性</h2>
-            <span class="hint-tag" id="picked-badge">点击场景拾取</span>
+            <h2>Feature Attributes</h2>
+            <span class="hint-tag" id="picked-badge">Click to pick</span>
           </div>
           <div id="feature-props" class="props-body">
-            <p class="muted">在视口中点击任意GeoJSON建筑体块，可在此查看其属性字段。</p>
+            <p class="muted">Click any extruded GeoJSON building block in the 3D viewport to inspect its attributes.</p>
           </div>
         </section>
 
         <div class="inspector-footer">
-          <span>文件全部在浏览器本地解析，绝不上传服务器。</span>
-          <a href="https://github.com/1erase/geo3d-quick-viewer" target="_blank" rel="noopener noreferrer">GitHub仓库</a>
+          <span>All files are parsed locally in your browser — zero server upload.</span>
+          <a href="https://github.com/1erase/geo3d-quick-viewer" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
         </div>
       </aside>
     </div>
