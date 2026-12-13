@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "B01", "name": "A1研发中心塔楼", "floors": 20, "height": 68, "usage": "科研办公", "area_m2": 3240 },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[116.3900, 39.9080], [116.3907, 39.9080], [116.3907, 39.90845], [116.3900, 39.90845], [116.3900, 39.9080]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "B02", "name": "A2综合裙房", "floors": 5, "height": 21, "usage": "商业配套", "area_m2": 2180 },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[116.39075, 39.9080], [116.39135, 39.9080], [116.39135, 39.90835], [116.39075, 39.90835], [116.39075, 39.9080]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "B03", "name": "B1三维测绘实验楼", "floors": 12, "height": 42, "usage": "实验室", "area_m2": 2650 },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[116.39155, 39.90805], [116.39215, 39.90805], [116.39215, 39.90865], [116.39155, 39.90865], [116.39155, 39.90805]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "B04", "name": "C1数字孪生展示馆", "floors": 4, "height": 18, "usage": "展示中心", "area_m2": 3890 },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[116.3901, 39.9087], [116.3912, 39.9087], [116.3912, 39.90915], [116.3904, 39.90915], [116.3901, 39.90895], [116.3901, 39.9087]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "B05", "name": "D1算力机房", "floors": 8, "height": 30, "usage": "数据中心", "area_m2": 1850 },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[116.39145, 39.90885], [116.3921, 39.90885], [116.3921, 39.9093], [116.39145, 39.9093], [116.39145, 39.90885]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "R01", "name": "园区主干道", "usage": "道路" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[116.3898, 39.90858], [116.3923, 39.90858]]
+      }
+    }
+  ]
+}
