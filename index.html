@@ -29,8 +29,13 @@
           Open Local File
           <input type="file" id="file-input" accept=".glb,.gltf,.obj,.stl,.geojson,.json" hidden>
         </label>
+        <button type="button" class="btn btn-secondary" id="btn-sample-gf7">Sample: GF-7 Buildings</button>
         <button type="button" class="btn btn-secondary" id="btn-sample-geo">Sample: Campus GeoJSON</button>
         <button type="button" class="btn btn-secondary" id="btn-sample-mesh">Sample: CAD Assembly</button>
+        <label class="btn btn-outline file-trigger" title="Overlay offline_audit.json from grok-geo-inspector">
+          Load QA Audit JSON
+          <input type="file" id="audit-input" accept=".json" hidden>
+        </label>
         <button type="button" class="btn btn-outline" id="btn-screenshot">Export PNG</button>
       </div>
     </header>
@@ -42,9 +47,17 @@
           <div class="drop-box">Drop .glb / .gltf / .obj / .stl / .geojson file to inspect</div>
         </div>
         <div class="viewport-hud">
-          <span id="hud-filename">Sample: Campus GeoJSON LOD1 Massing</span>
+          <span id="hud-filename">Sample: GF-7 Extracted LOD1 Buildings</span>
           <span class="hud-sep">|</span>
-          <span>Left-drag Orbit · Right-drag Pan · Scroll Zoom · Click GeoJSON building to inspect</span>
+          <span>Left-drag Orbit · Right-drag Pan · Scroll Zoom · Click building or search ID</span>
+        </div>
+        <div class="legend-box" aria-label="Height and QA Color Legend">
+          <span class="legend-item"><i style="background:#38bdf8"></i>&ge;60m</span>
+          <span class="legend-item"><i style="background:#60a5fa"></i>36–60m</span>
+          <span class="legend-item"><i style="background:#818cf8"></i>20–36m</span>
+          <span class="legend-item"><i style="background:#94a3b8"></i>&lt;20m</span>
+          <span class="legend-item"><i style="background:#f97316"></i>QA Warn</span>
+          <span class="legend-item"><i style="background:#ef4444"></i>QA Error</span>
         </div>
         <div class="floating-bar">
           <button type="button" class="chip" id="btn-reset-cam">Reset View</button>
@@ -73,6 +86,21 @@
         <section class="card">
           <h2>Scene &amp; Extrusion Controls</h2>
           <div class="control-row">
+            <label for="input-locate-id">Locate Building by ID</label>
+            <div class="search-row">
+              <input type="text" id="input-locate-id" placeholder="e.g. B0001 or B01">
+              <button type="button" class="btn btn-secondary" id="btn-locate-id">Locate</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <label for="select-crs">GeoJSON Coordinate Mode</label>
+            <select id="select-crs">
+              <option value="auto">Auto Detect</option>
+              <option value="planar">Force Planar (Meters)</option>
+              <option value="wgs84">Force WGS84 (Lon/Lat)</option>
+            </select>
+          </div>
+          <div class="control-row">
             <label for="select-lighting">Lighting Preset</label>
             <select id="select-lighting">
               <option value="studio">Studio Soft</option>
@@ -96,7 +124,7 @@
             <span class="hint-tag" id="picked-badge">Click to pick</span>
           </div>
           <div id="feature-props" class="props-body">
-            <p class="muted">Click any extruded GeoJSON building block in the 3D viewport to inspect its attributes.</p>
+            <p class="muted">Click any extruded GeoJSON building block or search by ID above to inspect resolved height, provenance, and QA status.</p>
           </div>
         </section>
 

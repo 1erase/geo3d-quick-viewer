@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Geo3D Quick Viewer - Unit Test Runner</title>
+</head>
+<body>
+  <pre id="test-output">Running tests...</pre>
+  <script type="module">
+    import { runGeoUtilsSuite } from "./geo-utils-suite.js";
+    const out = document.getElementById("test-output");
+    try {
+      const res = await fetch("../samples/gf7-extracted-buildings.geojson");
+      const gf7 = await res.json();
+      const summary = runGeoUtilsSuite(gf7);
+      window.__testSummary = { ok: true, ...summary };
+      out.textContent = JSON.stringify(window.__testSummary, null, 2);
+    } catch (err) {
+      window.__testSummary = { ok: false, error: String(err && err.stack || err) };
+      out.textContent = JSON.stringify(window.__testSummary, null, 2);
+    }
+  </script>
+</body>
+</html>

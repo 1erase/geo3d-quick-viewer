@@ -3,6 +3,14 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import {
+  colorForBuilding,
+  detectGeoJsonCrs,
+  normalizeFeatures,
+  parseAuditIssuesMap,
+  resolveBuildingHeight,
+  resolveFeatureId
+} from "./geo-utils.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -53,6 +61,8 @@ scene.add(contentGroup);
 let wireframeEnabled = false;
 let currentGeoJsonData = null;
 let currentGeoJsonName = "";
+let currentAuditIssues = new Map();
+let featureMeshesById = new Map();
 let selectedMesh = null;
 let selectedOrigColor = null;
 let toastTimer = null;
@@ -100,6 +110,7 @@ function applyLighting(preset) {
 function clearSceneContent() {
   selectedMesh = null;
   selectedOrigColor = null;
+  featureMeshesById = new Map();
   contentGroup.traverse((obj) => {
     if (obj.geometry) obj.geometry.dispose();
     if (obj.material) {
@@ -110,7 +121,7 @@ function clearSceneContent() {
   scene.remove(contentGroup);
   contentGroup = new THREE.Group();
   scene.add(contentGroup);
-  renderFeatureProps(null);
+  renderFeatureInspector(null);
 }
 
 function setWireframe(flag) {
@@ -195,69 +206,19 @@ function fitCameraAndStats(typeLabel, crsLabel = "Local Cartesian (3D)") {
   $("stat-crs").textContent = crsLabel;
 }
 
-function getBuildingHeight(props, defaultH) {
-  if (!props) return defaultH;
-  const hKeys = ["height", "HEIGHT", "Height", "elevation", "h", "building_height"];
-  for (const k of hKeys) {
-    const val = Number(props[k]);
-    if (Number.isFinite(val) && val > 0) return val;
-  }
-  const fKeys = ["floors", "FLOORS", "levels", "building:levels", "floor"];
-  for (const k of fKeys) {
-    const val = Number(props[k]);
-    if (Number.isFinite(val) && val > 0) return val * 3.2;
-  }
-  return defaultH;
-}
-
-function extractAllCoords(geojson, bucket) {
-  if (!geojson) return;
-  const t = geojson.type;
-  if (t === "FeatureCollection") {
-    (geojson.features || []).forEach((f) => extractAllCoords(f, bucket));
-  } else if (t === "Feature") {
-    extractAllCoords(geojson.geometry, bucket);
-  } else if (t === "Point") {
-    bucket.push(geojson.coordinates);
-  } else if (t === "LineString" || t === "MultiPoint") {
-    geojson.coordinates.forEach((c) => bucket.push(c));
-  } else if (t === "Polygon" || t === "MultiLineString") {
-    geojson.coordinates.forEach((ring) => ring.forEach((c) => bucket.push(c)));
-  } else if (t === "MultiPolygon") {
-    geojson.coordinates.forEach((poly) => poly.forEach((ring) => ring.forEach((c) => bucket.push(c))));
-  }
-}
-
-function colorForHeight(h) {
-  if (h >= 60) return 0x38bdf8;
-  if (h >= 36) return 0x60a5fa;
-  if (h >= 20) return 0x818cf8;
-  return 0x94a3b8;
-}
-
 function loadGeoJson(data, filename) {
   currentGeoJsonData = data;
   currentGeoJsonName = filename;
   clearSceneContent();
 
-  const coords = [];
-  extractAllCoords(data, coords);
-  if (coords.length === 0) {
+  const crsOverride = $("select-crs") ? $("select-crs").value : "auto";
+  const crsInfo = detectGeoJsonCrs(data, crsOverride);
+  if (!crsInfo.valid) {
     showToast("No valid coordinates found in GeoJSON.");
     return;
   }
 
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  coords.forEach(([x, y]) => {
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-  });
-
-  const cx = (minX + maxX) / 2;
-  const cy = (minY + maxY) / 2;
-  const isWgs84 = Math.abs(cx) <= 180 && Math.abs(cy) <= 90 && (maxX - minX) < 5 && (maxY - minY) < 5;
+  const { isWgs84, cx, cy, label: crsLabel } = crsInfo;
   const metersPerDegLat = 111320;
   const metersPerDegLon = 111320 * Math.cos((cy * Math.PI) / 180);
 
@@ -270,14 +231,9 @@ function loadGeoJson(data, filename) {
 
   const extrudeScale = parseFloat($("range-extrude").value) || 1;
   const defaultH = parseFloat($("input-default-height").value) || 12;
+  const features = normalizeFeatures(data);
 
-  const features = data.type === "FeatureCollection"
-    ? data.features
-    : data.type === "Feature"
-      ? [data]
-      : [{ type: "Feature", properties: {}, geometry: data }];
-
-  const addPolygonRings = (rings, props) => {
+  const addPolygonRings = (rings, featureMeta) => {
     if (!rings || rings.length === 0 || rings[0].length < 3) return;
     const outer = rings[0].map(project);
     const shape = new THREE.Shape();
@@ -293,13 +249,15 @@ function loadGeoJson(data, filename) {
       shape.holes.push(hole);
     }
 
-    const baseH = getBuildingHeight(props, defaultH);
+    const baseH = featureMeta.heightInfo.height;
     const h = Math.max(0.5, baseH * extrudeScale);
     const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
     geo.rotateX(-Math.PI / 2);
 
+    const qaEntry = currentAuditIssues.get(featureMeta.featureId);
+    const worstSeverity = qaEntry ? qaEntry.worstSeverity : null;
     const mat = new THREE.MeshStandardMaterial({
-      color: colorForHeight(baseH),
+      color: colorForBuilding(baseH, worstSeverity),
       roughness: 0.55,
       metalness: 0.12,
       wireframe: wireframeEnabled
@@ -307,22 +265,37 @@ function loadGeoJson(data, filename) {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.userData = { properties: props || {}, computedHeight: baseH };
+    mesh.userData = {
+      featureId: featureMeta.featureId,
+      properties: featureMeta.properties,
+      computedHeight: baseH,
+      extrudedHeight: h,
+      heightInfo: featureMeta.heightInfo,
+      qaIssues: qaEntry ? qaEntry.issues : []
+    };
     contentGroup.add(mesh);
+
+    if (!featureMeshesById.has(featureMeta.featureId)) {
+      featureMeshesById.set(featureMeta.featureId, mesh);
+    }
 
     const edges = new THREE.EdgesGeometry(geo, 28);
     const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.35 }));
     mesh.add(line);
   };
 
-  features.forEach((feat) => {
+  features.forEach((feat, idx) => {
     const g = feat && feat.geometry;
     if (!g) return;
-    const props = feat.properties || {};
+    const props = (feat && feat.properties) || {};
+    const featureId = resolveFeatureId(feat, idx);
+    const heightInfo = resolveBuildingHeight(props, defaultH, 3.2);
+    const featureMeta = { featureId, properties: props, heightInfo };
+
     if (g.type === "Polygon") {
-      addPolygonRings(g.coordinates, props);
+      addPolygonRings(g.coordinates, featureMeta);
     } else if (g.type === "MultiPolygon") {
-      g.coordinates.forEach((poly) => addPolygonRings(poly, props));
+      g.coordinates.forEach((poly) => addPolygonRings(poly, featureMeta));
     } else if (g.type === "LineString" || g.type === "MultiLineString") {
       const lines = g.type === "LineString" ? [g.coordinates] : g.coordinates;
       lines.forEach((pts) => {
@@ -341,13 +314,68 @@ function loadGeoJson(data, filename) {
         new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.4 })
       );
       sphere.position.set(px, 2, -py);
-      sphere.userData = { properties: props };
+      sphere.userData = { featureId, properties: props, computedHeight: 0, heightInfo, qaIssues: [] };
       contentGroup.add(sphere);
     }
   });
 
   $("hud-filename").textContent = filename;
-  fitCameraAndStats("GeoJSON LOD1", isWgs84 ? "WGS84 (to meters)" : "Planar (meters)");
+  fitCameraAndStats("GeoJSON LOD1", crsLabel);
+}
+
+function selectMeshObject(mesh, focusCamera = false) {
+  if (selectedMesh && selectedOrigColor !== null) {
+    selectedMesh.material.color.setHex(selectedOrigColor);
+    selectedMesh = null;
+    selectedOrigColor = null;
+  }
+  if (!mesh || !mesh.userData) {
+    renderFeatureInspector(null);
+    return;
+  }
+  selectedMesh = mesh;
+  selectedOrigColor = selectedMesh.material.color.getHex();
+  selectedMesh.material.color.setHex(0xfacc15);
+  renderFeatureInspector(selectedMesh.userData);
+
+  if (focusCamera) {
+    const box = new THREE.Box3().setFromObject(selectedMesh);
+    if (!box.isEmpty()) {
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+      const span = Math.max(size.x, size.y, size.z, 12);
+      camera.position.set(center.x + span * 1.5, center.y + span * 1.2, center.z + span * 1.6);
+      controls.target.copy(center);
+      controls.update();
+    }
+  }
+}
+
+function locateBuildingById(query) {
+  const q = (query || "").trim();
+  if (!q) {
+    showToast("Enter a building ID to locate.");
+    return false;
+  }
+  let target = featureMeshesById.get(q);
+  if (!target) {
+    const lower = q.toLowerCase();
+    for (const [id, mesh] of featureMeshesById.entries()) {
+      if (id.toLowerCase() === lower) {
+        target = mesh;
+        break;
+      }
+    }
+  }
+  if (!target) {
+    showToast(`Building ID "${q}" not found in active scene.`);
+    return false;
+  }
+  selectMeshObject(target, true);
+  showToast(`Located building ${target.userData.featureId}`);
+  return true;
 }
 
 function buildSampleMesh() {
@@ -388,22 +416,48 @@ function buildSampleMesh() {
   showToast("Loaded sample CAD assembly");
 }
 
+async function loadSampleGf7() {
+  try {
+    const res = await fetch("samples/gf7-extracted-buildings.geojson");
+    if (!res.ok) throw new Error("fetch failed");
+    const data = await res.json();
+    currentAuditIssues = new Map();
+    loadGeoJson(data, "Sample: gf7-extracted-buildings.geojson");
+  } catch {
+    loadSampleGeoJson();
+  }
+}
+
 async function loadSampleGeoJson() {
   try {
     const res = await fetch("samples/campus-buildings.geojson");
     if (!res.ok) throw new Error("fetch failed");
     const data = await res.json();
+    currentAuditIssues = new Map();
     loadGeoJson(data, "Sample: campus-buildings.geojson");
   } catch {
     const fallback = {
       type: "FeatureCollection",
       features: [
-        { type: "Feature", properties: { name: "Tower A1", floors: 18, height: 64, usage: "R&D Office" }, geometry: { type: "Polygon", coordinates: [[[-122.4010, 37.7890], [-122.4003, 37.7890], [-122.4003, 37.7895], [-122.4010, 37.7895], [-122.4010, 37.7890]]] } },
-        { type: "Feature", properties: { name: "Lab B2", floors: 9, height: 34, usage: "Laboratory" }, geometry: { type: "Polygon", coordinates: [[[-122.4000, 37.7890], [-122.3994, 37.7890], [-122.3994, 37.7896], [-122.4000, 37.7896], [-122.4000, 37.7890]]] } },
-        { type: "Feature", properties: { name: "Pavilion C3", floors: 4, height: 18, usage: "Exhibition" }, geometry: { type: "Polygon", coordinates: [[[-122.4009, 37.7898], [-122.3998, 37.7898], [-122.3998, 37.7902], [-122.4009, 37.7902], [-122.4009, 37.7898]]] } }
+        { type: "Feature", id: "B01", properties: { name: "Tower A1", floors: 18, height_m: 64, usage: "R&D Office" }, geometry: { type: "Polygon", coordinates: [[[-122.4010, 37.7890], [-122.4003, 37.7890], [-122.4003, 37.7895], [-122.4010, 37.7895], [-122.4010, 37.7890]]] } }
       ]
     };
     loadGeoJson(fallback, "Sample: Campus GeoJSON LOD1 Massing");
+  }
+}
+
+async function handleAuditFile(file) {
+  try {
+    const text = await file.text();
+    const payload = JSON.parse(text);
+    currentAuditIssues = parseAuditIssuesMap(payload);
+    if (currentGeoJsonData) {
+      loadGeoJson(currentGeoJsonData, currentGeoJsonName);
+    }
+    showToast(`Applied QA overlay (${currentAuditIssues.size} anomalous building(s))`);
+  } catch (err) {
+    console.error(err);
+    showToast("Invalid QA audit JSON file.");
   }
 }
 
@@ -415,6 +469,13 @@ async function handleFile(file) {
     if (ext === "geojson" || ext === "json") {
       const text = await file.text();
       const data = JSON.parse(text);
+      if (data && (Array.isArray(data.issues) || data.deterministic_qa)) {
+        currentAuditIssues = parseAuditIssuesMap(data);
+        if (currentGeoJsonData) loadGeoJson(currentGeoJsonData, currentGeoJsonName);
+        showToast(`Applied QA overlay (${currentAuditIssues.size} anomalous building(s))`);
+        return;
+      }
+      currentAuditIssues = new Map();
       loadGeoJson(data, name);
       showToast(`Loaded GeoJSON: ${name}`);
       return;
@@ -467,24 +528,48 @@ async function handleFile(file) {
   }
 }
 
-function renderFeatureProps(props) {
+function renderFeatureInspector(userData) {
   const container = $("feature-props");
   const badge = $("picked-badge");
-  if (!props) {
+  if (!userData) {
     badge.textContent = "Click to pick";
-    container.innerHTML = '<p class="muted">Click any extruded GeoJSON building block in the 3D viewport to inspect its attributes.</p>';
+    container.innerHTML = '<p class="muted">Click any extruded GeoJSON building block or search by ID above to inspect resolved height, provenance, and QA status.</p>';
     return;
   }
-  badge.textContent = props.name || "Selected Feature";
-  const entries = Object.entries(props);
-  if (entries.length === 0) {
-    container.innerHTML = '<p class="muted">No properties on this feature.</p>';
-    return;
+
+  const props = userData.properties || {};
+  const hInfo = userData.heightInfo || {};
+  badge.textContent = userData.featureId || props.name || "Selected Feature";
+
+  const summaryRows = [
+    ["Resolved ID", userData.featureId || "-"],
+    ["Resolved Height (m)", `${userData.computedHeight ?? "-"} m`],
+    [
+      "Height Source",
+      hInfo.isFallback
+        ? "Fallback default"
+        : `${hInfo.key} (${hInfo.source}${hInfo.floorsSource ? `, ${hInfo.floorsSource}` : ""})`
+    ]
+  ];
+  if (hInfo.conflict) {
+    summaryRows.push([
+      "Alias Conflict",
+      hInfo.conflict.map((c) => `${c.key}=${c.value}m`).join(" vs ")
+    ]);
   }
-  const rows = entries
+  if (Array.isArray(userData.qaIssues) && userData.qaIssues.length > 0) {
+    summaryRows.push([
+      "QA Alerts",
+      userData.qaIssues.map((i) => `[${String(i.severity).toUpperCase()}] ${i.code}: ${i.message}`).join(" | ")
+    ]);
+  }
+
+  const propEntries = Object.entries(props);
+  const allRows = [...summaryRows, ...propEntries];
+  const rowsHtml = allRows
     .map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
     .join("");
-  container.innerHTML = `<table class="props-table"><tbody>${rows}</tbody></table>`;
+  container.innerHTML = `<table class="props-table"><tbody>${rowsHtml}</tbody></table>`;
 }
 
 function escapeHtml(v) {
@@ -502,19 +587,10 @@ function handlePick(event) {
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(contentGroup.children, false);
 
-  if (selectedMesh && selectedOrigColor !== null) {
-    selectedMesh.material.color.setHex(selectedOrigColor);
-    selectedMesh = null;
-    selectedOrigColor = null;
-  }
-
-  if (hits.length > 0 && hits[0].object.userData && hits[0].object.userData.properties) {
-    selectedMesh = hits[0].object;
-    selectedOrigColor = selectedMesh.material.color.getHex();
-    selectedMesh.material.color.setHex(0xf59e0b);
-    renderFeatureProps(selectedMesh.userData.properties);
+  if (hits.length > 0 && hits[0].object.userData && hits[0].object.userData.featureId) {
+    selectMeshObject(hits[0].object, false);
   } else {
-    renderFeatureProps(null);
+    selectMeshObject(null, false);
   }
 }
 
@@ -539,8 +615,23 @@ $("file-input").addEventListener("change", (e) => {
   e.target.value = "";
 });
 
+$("audit-input").addEventListener("change", (e) => {
+  if (e.target.files && e.target.files[0]) handleAuditFile(e.target.files[0]);
+  e.target.value = "";
+});
+
+$("btn-sample-gf7").addEventListener("click", loadSampleGf7);
 $("btn-sample-geo").addEventListener("click", loadSampleGeoJson);
 $("btn-sample-mesh").addEventListener("click", buildSampleMesh);
+
+$("btn-locate-id").addEventListener("click", () => locateBuildingById($("input-locate-id").value));
+$("input-locate-id").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") locateBuildingById($("input-locate-id").value);
+});
+
+$("select-crs").addEventListener("change", () => {
+  if (currentGeoJsonData) loadGeoJson(currentGeoJsonData, currentGeoJsonName);
+});
 
 $("btn-screenshot").addEventListener("click", () => {
   renderer.render(scene, camera);
@@ -610,8 +701,25 @@ dropZone.addEventListener("drop", (e) => {
   if (file) handleFile(file);
 });
 
+// Expose programmatic inspection hook for automated browser verification
+window.__geo3dDebug = {
+  locateBuildingById,
+  getLoadedSummary: () => ({
+    filename: $("hud-filename").textContent,
+    crs: $("stat-crs").textContent,
+    meshCount: featureMeshesById.size,
+    buildings: Array.from(featureMeshesById.entries()).map(([id, m]) => ({
+      id,
+      computedHeight: m.userData.computedHeight,
+      heightKey: m.userData.heightInfo.key,
+      floorsSource: m.userData.heightInfo.floorsSource,
+      qaIssuesCount: m.userData.qaIssues.length
+    }))
+  })
+};
+
 window.addEventListener("resize", resize);
 resize();
 applyLighting("studio");
-loadSampleGeoJson();
+loadSampleGf7();
 animate();
