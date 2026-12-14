@@ -142,6 +142,36 @@ html, body {
   opacity: 0.45;
 }
 
+.legend-box {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
 .floating-bar {
   position: absolute;
   bottom: 16px;
@@ -179,6 +209,10 @@ html, body {
   place-items: center;
   z-index: 30;
   pointer-events: none;
+}
+
+.drop-overlay[hidden] {
+  display: none;
 }
 
 .drop-box {
@@ -268,7 +302,8 @@ html, body {
 }
 
 .control-row select,
-.control-row input[type="number"] {
+.control-row input[type="number"],
+.control-row input[type="text"] {
   height: 32px;
   padding: 0 8px;
   border-radius: 6px;
@@ -276,6 +311,21 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-size: 12.5px;
+}
+
+.search-row {
+  display: flex;
+  gap: 6px;
+}
+
+.search-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-row .btn {
+  height: 32px;
+  padding: 0 10px;
 }
 
 .control-row input[type="range"] {
@@ -306,13 +356,14 @@ html, body {
   text-align: left;
   padding: 5px 6px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-  word-break: break-all;
+  overflow-wrap: break-word;
 }
 
 .props-table th {
   color: var(--muted);
-  width: 40%;
+  width: 42%;
   font-weight: 600;
+  word-break: normal;
 }
 
 .muted {
