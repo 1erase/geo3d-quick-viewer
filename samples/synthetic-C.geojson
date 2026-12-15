@@ -1,0 +1,952 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "C01",
+      "properties": {
+        "height_m": 6,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              500,
+              500
+            ],
+            [
+              511,
+              500
+            ],
+            [
+              511,
+              509
+            ],
+            [
+              506,
+              509
+            ],
+            [
+              506,
+              505
+            ],
+            [
+              500,
+              505
+            ],
+            [
+              500,
+              500
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C02",
+      "properties": {
+        "height_m": 7,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              523,
+              500
+            ],
+            [
+              541,
+              500
+            ],
+            [
+              541,
+              512
+            ],
+            [
+              523,
+              512
+            ],
+            [
+              523,
+              500
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C03",
+      "properties": {
+        "height_m": 8,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              546,
+              500
+            ],
+            [
+              563,
+              500
+            ],
+            [
+              563,
+              510
+            ],
+            [
+              546,
+              510
+            ],
+            [
+              546,
+              500
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C04",
+      "properties": {
+        "height_m": 9,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              575,
+              500
+            ],
+            [
+              591,
+              500
+            ],
+            [
+              591,
+              513
+            ],
+            [
+              581,
+              513
+            ],
+            [
+              581,
+              505
+            ],
+            [
+              575,
+              505
+            ],
+            [
+              575,
+              500
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C05",
+      "properties": {
+        "height_m": 10,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              598,
+              500
+            ],
+            [
+              613,
+              500
+            ],
+            [
+              613,
+              511
+            ],
+            [
+              598,
+              511
+            ],
+            [
+              598,
+              500
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C06",
+      "properties": {
+        "height_m": 6,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              504,
+              518
+            ],
+            [
+              518,
+              518
+            ],
+            [
+              518,
+              527
+            ],
+            [
+              504,
+              527
+            ],
+            [
+              504,
+              518
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C07",
+      "properties": {
+        "height_m": 7,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              527,
+              518
+            ],
+            [
+              540,
+              518
+            ],
+            [
+              540,
+              530
+            ],
+            [
+              533,
+              530
+            ],
+            [
+              533,
+              523
+            ],
+            [
+              527,
+              523
+            ],
+            [
+              527,
+              518
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C08",
+      "properties": {
+        "height_m": 32,
+        "floors": 10
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              550,
+              518
+            ],
+            [
+              562,
+              518
+            ],
+            [
+              562,
+              528
+            ],
+            [
+              550,
+              528
+            ],
+            [
+              550,
+              518
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C09",
+      "properties": {
+        "height_m": 9,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              579,
+              518
+            ],
+            [
+              590,
+              518
+            ],
+            [
+              590,
+              531
+            ],
+            [
+              579,
+              531
+            ],
+            [
+              579,
+              518
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C10",
+      "properties": {
+        "height_m": 10,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              602,
+              518
+            ],
+            [
+              620,
+              518
+            ],
+            [
+              620,
+              529
+            ],
+            [
+              608,
+              529
+            ],
+            [
+              608,
+              523
+            ],
+            [
+              602,
+              523
+            ],
+            [
+              602,
+              518
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C11",
+      "properties": {
+        "height_m": 6,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              508,
+              542
+            ],
+            [
+              525,
+              542
+            ],
+            [
+              525,
+              551
+            ],
+            [
+              508,
+              551
+            ],
+            [
+              508,
+              542
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C12",
+      "properties": {
+        "height_m": 31,
+        "floors": 10
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              531,
+              542
+            ],
+            [
+              547,
+              542
+            ],
+            [
+              547,
+              554
+            ],
+            [
+              531,
+              554
+            ],
+            [
+              531,
+              542
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C13",
+      "properties": {
+        "height_m": 8,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              554,
+              542
+            ],
+            [
+              569,
+              542
+            ],
+            [
+              569,
+              552
+            ],
+            [
+              560,
+              552
+            ],
+            [
+              560,
+              547
+            ],
+            [
+              554,
+              547
+            ],
+            [
+              554,
+              542
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C14",
+      "properties": {
+        "height_m": 9,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              583,
+              542
+            ],
+            [
+              597,
+              542
+            ],
+            [
+              597,
+              555
+            ],
+            [
+              583,
+              555
+            ],
+            [
+              583,
+              542
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C15",
+      "properties": {
+        "height_m": 10,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              606,
+              542
+            ],
+            [
+              619,
+              542
+            ],
+            [
+              619,
+              553
+            ],
+            [
+              606,
+              553
+            ],
+            [
+              606,
+              542
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C16",
+      "properties": {
+        "height_m": 6,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              512,
+              560
+            ],
+            [
+              524,
+              560
+            ],
+            [
+              524,
+              569
+            ],
+            [
+              518,
+              569
+            ],
+            [
+              518,
+              565
+            ],
+            [
+              512,
+              565
+            ],
+            [
+              512,
+              560
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C17",
+      "properties": {
+        "height_m": 7,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              535,
+              560
+            ],
+            [
+              546,
+              560
+            ],
+            [
+              546,
+              572
+            ],
+            [
+              535,
+              572
+            ],
+            [
+              535,
+              560
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C18",
+      "properties": {
+        "height_m": 32,
+        "floors": 10
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              558,
+              560
+            ],
+            [
+              576,
+              560
+            ],
+            [
+              576,
+              570
+            ],
+            [
+              558,
+              570
+            ],
+            [
+              558,
+              560
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C19",
+      "properties": {
+        "height_m": 9,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              587,
+              560
+            ],
+            [
+              604,
+              560
+            ],
+            [
+              604,
+              573
+            ],
+            [
+              593,
+              573
+            ],
+            [
+              593,
+              565
+            ],
+            [
+              587,
+              565
+            ],
+            [
+              587,
+              560
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C20",
+      "properties": {
+        "height_m": 10,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              610,
+              560
+            ],
+            [
+              626,
+              560
+            ],
+            [
+              626,
+              571
+            ],
+            [
+              610,
+              571
+            ],
+            [
+              610,
+              560
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C21",
+      "properties": {
+        "height_m": 6,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              516,
+              578
+            ],
+            [
+              531,
+              578
+            ],
+            [
+              531,
+              587
+            ],
+            [
+              516,
+              587
+            ],
+            [
+              516,
+              578
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C22",
+      "properties": {
+        "height_m": 7,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              539,
+              578
+            ],
+            [
+              553,
+              578
+            ],
+            [
+              553,
+              590
+            ],
+            [
+              545,
+              590
+            ],
+            [
+              545,
+              583
+            ],
+            [
+              539,
+              583
+            ],
+            [
+              539,
+              578
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C23",
+      "properties": {
+        "height_m": 8,
+        "floors": 2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              562,
+              578
+            ],
+            [
+              575,
+              578
+            ],
+            [
+              575,
+              588
+            ],
+            [
+              562,
+              588
+            ],
+            [
+              562,
+              578
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C24",
+      "properties": {
+        "height_m": 9,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              591,
+              578
+            ],
+            [
+              603,
+              578
+            ],
+            [
+              603,
+              591
+            ],
+            [
+              591,
+              591
+            ],
+            [
+              591,
+              578
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "C25",
+      "properties": {
+        "height_m": 10,
+        "floors": 3
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              614,
+              578
+            ],
+            [
+              625,
+              578
+            ],
+            [
+              625,
+              589
+            ],
+            [
+              620,
+              589
+            ],
+            [
+              620,
+              583
+            ],
+            [
+              614,
+              583
+            ],
+            [
+              614,
+              578
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

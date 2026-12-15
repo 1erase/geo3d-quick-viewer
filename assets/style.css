@@ -411,3 +411,9 @@ html, body {
   .workspace { grid-template-columns: 1fr; }
   .viewport-wrap { height: 60vh; }
 }
+
+.header{flex-shrink:0}.header-actions{gap:6px}.header-actions .btn{padding:7px 10px}.header-actions .btn[aria-pressed=true]{background:#096c69;color:white;border-color:#5eead4}.workspace{min-height:0}@media(max-width:900px){body{overflow:auto}.app-shell{height:auto}}
+#demo-alert { display: grid; gap: 5px; width:100%; cursor:pointer; padding:12px; text-align:left; color:#ffdfbc; background:#32251e; border:1px solid #b96632; border-radius:10px; line-height:1.4; }
+#demo-alert[hidden] { display:none; }
+#demo-alert strong { color:#ffac63; }
+#demo-alert:hover { border-color:#ffac63; }

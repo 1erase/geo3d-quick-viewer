@@ -21,7 +21,7 @@
         <span class="brand-badge">3D</span>
         <div>
           <h1>Geo3D Quick Viewer</h1>
-          <p>Zero-upload browser inspector for 3D meshes (GLB/OBJ/STL) &amp; extruded GeoJSON buildings</p>
+          <p>Synthetic layouts · Local metres · Offline QA</p>
         </div>
       </div>
       <div class="header-actions">
@@ -29,9 +29,12 @@
           Open Local File
           <input type="file" id="file-input" accept=".glb,.gltf,.obj,.stl,.geojson,.json" hidden>
         </label>
-        <button type="button" class="btn btn-secondary" id="btn-sample-gf7">Sample: GF-7 Buildings</button>
-        <button type="button" class="btn btn-secondary" id="btn-sample-geo">Sample: Campus GeoJSON</button>
-        <button type="button" class="btn btn-secondary" id="btn-sample-mesh">Sample: CAD Assembly</button>
+        <button type="button" class="btn btn-secondary" id="block-A">Block A</button>
+        <button type="button" class="btn btn-secondary" id="block-B">Block B</button>
+        <button type="button" class="btn btn-secondary" id="block-C">Block C</button>
+        <button type="button" class="btn btn-secondary" id="btn-sample-gf7">DSM benchmark</button>
+        <button type="button" class="btn btn-secondary" id="btn-sample-geo">Campus</button>
+        <button type="button" class="btn btn-secondary" id="btn-sample-mesh">CAD</button>
         <label class="btn btn-outline file-trigger" title="Overlay offline_audit.json from grok-geo-inspector">
           Load QA Audit JSON
           <input type="file" id="audit-input" accept=".json" hidden>
@@ -47,15 +50,15 @@
           <div class="drop-box">Drop .glb / .gltf / .obj / .stl / .geojson file to inspect</div>
         </div>
         <div class="viewport-hud">
-          <span id="hud-filename">Sample: GF-7 Extracted LOD1 Buildings</span>
+          <span id="hud-filename">Loading synthetic sample</span>
           <span class="hud-sep">|</span>
-          <span>Left-drag Orbit · Right-drag Pan · Scroll Zoom · Click building or search ID</span>
+          <span>Drag to orbit · Click to inspect</span>
         </div>
         <div class="legend-box" aria-label="Height and QA Color Legend">
-          <span class="legend-item"><i style="background:#38bdf8"></i>&ge;60m</span>
-          <span class="legend-item"><i style="background:#60a5fa"></i>36–60m</span>
-          <span class="legend-item"><i style="background:#818cf8"></i>20–36m</span>
-          <span class="legend-item"><i style="background:#94a3b8"></i>&lt;20m</span>
+          <span class="legend-item"><i style="background:#ffb450"></i>&ge;36m</span>
+          <span class="legend-item"><i style="background:#44c9bf"></i>20–36m</span>
+          <span class="legend-item"><i style="background:#76a6e4"></i>8–20m</span>
+          <span class="legend-item"><i style="background:#d0dfed"></i>&lt;8m</span>
           <span class="legend-item"><i style="background:#f97316"></i>QA Warn</span>
           <span class="legend-item"><i style="background:#ef4444"></i>QA Error</span>
         </div>
@@ -63,12 +66,16 @@
           <button type="button" class="chip" id="btn-reset-cam">Reset View</button>
           <button type="button" class="chip" id="btn-wireframe">Wireframe</button>
           <button type="button" class="chip active" id="btn-grid">Grid</button>
-          <button type="button" class="chip active" id="btn-axes">Axes</button>
+          <button type="button" class="chip" id="btn-axes">Axes</button>
           <button type="button" class="chip" id="btn-autorotate">Auto-Rotate</button>
         </div>
       </main>
 
       <aside class="inspector">
+        <button id="demo-alert" hidden type="button">
+          <strong>Review A14 · Offline check</strong>
+          <span>42 m across 3 floors gives 14 m per floor. Check the height and floor count.</span>
+        </button>
         <section class="card">
           <h2>Geometry QA Metrics</h2>
           <dl class="metrics-grid">
@@ -88,7 +95,7 @@
           <div class="control-row">
             <label for="input-locate-id">Locate Building by ID</label>
             <div class="search-row">
-              <input type="text" id="input-locate-id" placeholder="e.g. B0001 or B01">
+              <input type="text" id="input-locate-id" placeholder="e.g. A01 or B01">
               <button type="button" class="btn btn-secondary" id="btn-locate-id">Locate</button>
             </div>
           </div>

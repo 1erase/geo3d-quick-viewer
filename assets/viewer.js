@@ -36,11 +36,11 @@ const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 
-const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 1.0);
+const hemiLight = new THREE.HemisphereLight(0xe7f2ff, 0x334155, 1.0);
 scene.add(hemiLight);
 
 const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
-dirLight.position.set(120, 180, 90);
+dirLight.position.set(-86, 174, 105); dirLight.shadow.normalBias=.09; dirLight.shadow.bias=-.00025;
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.set(2048, 2048);
 scene.add(dirLight);
@@ -53,8 +53,13 @@ let gridHelper = new THREE.GridHelper(300, 30, 0x38bdf8, 0x1e293b);
 scene.add(gridHelper);
 
 let axesHelper = new THREE.AxesHelper(40);
-scene.add(axesHelper);
+axesHelper.visible=false; scene.add(axesHelper);
 
+
+const platform = new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x3a5169,roughness:.95}));
+platform.receiveShadow=true;
+platform.position.y=-.52;
+scene.add(platform);
 let contentGroup = new THREE.Group();
 scene.add(contentGroup);
 
@@ -98,11 +103,11 @@ function applyLighting(preset) {
     fillLight.intensity = 0.7;
   } else {
     scene.background = new THREE.Color(0x0f172a);
-    hemiLight.color.setHex(0xdbeafe);
+    hemiLight.color.setHex(0xe7f2ff);
     hemiLight.groundColor.setHex(0x334155);
-    hemiLight.intensity = 1.0;
+    hemiLight.intensity = 1.32;
     dirLight.color.setHex(0xffffff);
-    dirLight.intensity = 1.45;
+    dirLight.intensity = 2.0;
     fillLight.intensity = 0.5;
   }
 }
@@ -155,11 +160,20 @@ function fitCameraAndStats(typeLabel, crsLabel = "Local Cartesian (3D)") {
   updatedBox.getCenter(updatedCenter);
 
   const maxDim = Math.max(size.x, size.y, size.z, 1);
-  const dist = maxDim * 1.65;
+
+  const sample = activeSample !== null && currentGeoJsonData === activeSample;
+  platform.visible = sample;
+  platform.scale.set(size.x+9,1,size.z+9);
+  const r = Math.max(90,maxDim);
+  Object.assign(dirLight.shadow.camera,{left:-r,right:r,top:r,bottom:-r,far:600});
+  dirLight.shadow.camera.updateProjectionMatrix();
+  const dist = maxDim * (sample ? 1.47 : 1.65)*Math.max(1,1.34/camera.aspect);
+
+  if (sample) updatedCenter.y *= 0.62;
   camera.near = Math.max(0.05, maxDim / 2000);
   camera.far = Math.max(5000, maxDim * 80);
   camera.updateProjectionMatrix();
-  camera.position.set(updatedCenter.x + dist * 0.72, updatedCenter.y + dist * 0.58, updatedCenter.z + dist * 0.78);
+  camera.position.set(updatedCenter.x + dist * 0.62, updatedCenter.y + dist * 0.82, updatedCenter.z + dist * 0.82);
   controls.target.copy(updatedCenter);
   controls.update();
 
@@ -167,8 +181,8 @@ function fitCameraAndStats(typeLabel, crsLabel = "Local Cartesian (3D)") {
   const gridVisible = gridHelper.visible;
   scene.remove(gridHelper);
   gridHelper.dispose();
-  gridHelper = new THREE.GridHelper(gridSize, 24, 0x38bdf8, 0x1e293b);
-  gridHelper.visible = gridVisible;
+  gridHelper = new THREE.GridHelper(gridSize, 24, 0x334155, 0x1e293b);
+  gridHelper.visible = gridVisible;gridHelper.position.y=-1.08;
   scene.add(gridHelper);
 
   const axesVisible = axesHelper.visible;
@@ -207,6 +221,10 @@ function fitCameraAndStats(typeLabel, crsLabel = "Local Cartesian (3D)") {
 }
 
 function loadGeoJson(data, filename) {
+  for (const key of blockKeys) {
+    $("block-" + key).setAttribute("aria-pressed", String(data === activeSample && filename.startsWith("Block " + key + " ")));
+  }
+  $("demo-alert").hidden = !(data === activeSample && currentAuditIssues.get("A14")?.issues.some(issue => issue.code === "HEIGHT_FLOOR_MISMATCH"));
   currentGeoJsonData = data;
   currentGeoJsonName = filename;
   clearSceneContent();
@@ -259,7 +277,7 @@ function loadGeoJson(data, filename) {
     const mat = new THREE.MeshStandardMaterial({
       color: colorForBuilding(baseH, worstSeverity),
       roughness: 0.55,
-      metalness: 0.12,
+      metalness: 0.02,
       wireframe: wireframeEnabled
     });
     const mesh = new THREE.Mesh(geo, mat);
@@ -280,7 +298,7 @@ function loadGeoJson(data, filename) {
     }
 
     const edges = new THREE.EdgesGeometry(geo, 28);
-    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.35 }));
+    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.21 }));
     mesh.add(line);
   };
 
@@ -379,6 +397,7 @@ function locateBuildingById(query) {
 }
 
 function buildSampleMesh() {
+  clearBlocks();
   currentGeoJsonData = null;
   clearSceneContent();
 
@@ -417,25 +436,32 @@ function buildSampleMesh() {
 }
 
 async function loadSampleGf7() {
+  clearBlocks();
+  const request = requestNumber;
   try {
     const res = await fetch("samples/gf7-extracted-buildings.geojson");
     if (!res.ok) throw new Error("fetch failed");
     const data = await res.json();
+    if (request !== requestNumber) return;
     currentAuditIssues = new Map();
-    loadGeoJson(data, "Sample: gf7-extracted-buildings.geojson");
+    loadGeoJson(data, "Synthetic DSM benchmark");
   } catch {
-    loadSampleGeoJson();
+    if (request === requestNumber) loadSampleGeoJson();
   }
 }
 
 async function loadSampleGeoJson() {
+  clearBlocks();
+  const request = requestNumber;
   try {
     const res = await fetch("samples/campus-buildings.geojson");
     if (!res.ok) throw new Error("fetch failed");
     const data = await res.json();
+    if (request !== requestNumber) return;
     currentAuditIssues = new Map();
     loadGeoJson(data, "Sample: campus-buildings.geojson");
   } catch {
+    if (request !== requestNumber) return;
     const fallback = {
       type: "FeatureCollection",
       features: [
@@ -475,12 +501,14 @@ async function handleFile(file) {
         showToast(`Applied QA overlay (${currentAuditIssues.size} anomalous building(s))`);
         return;
       }
+      clearBlocks();
       currentAuditIssues = new Map();
       loadGeoJson(data, name);
       showToast(`Loaded GeoJSON: ${name}`);
       return;
     }
 
+    clearBlocks();
     currentGeoJsonData = null;
     clearSceneContent();
 
@@ -558,7 +586,7 @@ function renderFeatureInspector(userData) {
     ]);
   }
   if (Array.isArray(userData.qaIssues) && userData.qaIssues.length > 0) {
-    summaryRows.push([
+    summaryRows.unshift([
       "QA Alerts",
       userData.qaIssues.map((i) => `[${String(i.severity).toUpperCase()}] ${i.code}: ${i.message}`).join(" | ")
     ]);
@@ -721,5 +749,42 @@ window.__geo3dDebug = {
 window.addEventListener("resize", resize);
 resize();
 applyLighting("studio");
-loadSampleGf7();
+
+const blockKeys = ["A", "B", "C"];
+let activeSample = null;
+let requestNumber = 0;
+
+function clearBlocks() {
+  requestNumber++;
+  activeSample = null;
+  platform.visible = false;
+  $("demo-alert").hidden = true;
+  for (const key of blockKeys) $("block-" + key).setAttribute("aria-pressed", "false");
+}
+
+async function openBlock(key) {
+  const request = ++requestNumber;
+  try {
+    const res = await fetch("samples/synthetic-" + key + ".geojson");
+    if (!res.ok) throw new Error("Sample unavailable");
+    const data = await res.json();
+    if (request !== requestNumber) return;
+    activeSample = data;
+    currentAuditIssues = parseAuditIssuesMap(data.offlineAudit);
+    loadGeoJson(data, "Block " + key + " / Synthetic · Local metres");
+  } catch (err) {
+    console.error(err);
+    showToast("Could not open the sample. Use a local HTTP server or open a GeoJSON file.");
+  }
+}
+
+for (const key of blockKeys) {
+  $("block-" + key).addEventListener("click", () => openBlock(key));
+}
+$("demo-alert").addEventListener("click", () => {
+  const mesh = featureMeshesById.get("A14");
+  if (mesh) selectMeshObject(mesh, false);
+  $("feature-props").scrollIntoView({ block: "nearest" });
+});
+openBlock("A");
 animate();

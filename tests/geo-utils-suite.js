@@ -122,16 +122,16 @@ export function runGeoUtilsSuite(gf7SampleData = null) {
     assertEq(auditMap.get("B0004").worstSeverity, "error", "error severity");
     assertEq(colorForBuilding(36.5, "error"), 0xef4444, "error color");
     assertEq(colorForBuilding(36.5, "warning"), 0xf97316, "warning color");
-    assertEq(colorForBuilding(36.5, null), 0x60a5fa, "36.5m normal tier color");
+    assertEq(colorForBuilding(36.5, null), 0xffb450, "36.5m normal tier color");
   });
 
   if (gf7SampleData) {
-    check("verifies real GF-7 exported fixture B0001..B0004 end-to-end", () => {
+    check("verifies real synthetic DSM exported fixture B0001..B0004 end-to-end", () => {
       const crs = detectGeoJsonCrs(gf7SampleData, "auto");
-      assertEq(crs.isWgs84, false, "GF-7 projected CRS");
+      assertEq(crs.isWgs84, false, "synthetic DSM projected CRS");
       assertEq(gf7SampleData.features.length, 4, "4 extracted buildings");
       const b1 = gf7SampleData.features.find((f, idx) => resolveFeatureId(f, idx) === "B0001");
-      if (!b1) throw new Error("B0001 missing from GF-7 fixture");
+      if (!b1) throw new Error("B0001 missing from synthetic DSM fixture");
       const h1 = resolveBuildingHeight(b1.properties, 12);
       assertClose(h1.height, 36.5, 1e-6, "B0001 exact 36.5 m height");
       assertEq(h1.key, "height_m", "B0001 key");

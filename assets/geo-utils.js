@@ -238,8 +238,8 @@ export function parseAuditIssuesMap(auditPayload) {
 export function colorForBuilding(heightM, worstSeverity = null) {
   if (worstSeverity === "error") return 0xef4444;
   if (worstSeverity === "warning") return 0xf97316;
-  if (heightM >= 60) return 0x38bdf8;
-  if (heightM >= 36) return 0x60a5fa;
-  if (heightM >= 20) return 0x818cf8;
-  return 0x94a3b8;
+  if (heightM >= 36) return 0xffb450;
+  if (heightM >= 20) return 0x44c9bf;
+  if (heightM >= 8) return 0x76a6e4;
+  return 0xd0dfed;
 }

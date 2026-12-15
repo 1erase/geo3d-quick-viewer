@@ -1,0 +1,11 @@
+{
+  "issues": [
+    {
+      "feature_index": 13,
+      "feature_id": "A14",
+      "severity": "warning",
+      "code": "HEIGHT_FLOOR_MISMATCH",
+      "message": "height=42.0m vs floors=3 implies 14.00m/floor (expected 2.2-6.5m)."
+    }
+  ]
+}
